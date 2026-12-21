@@ -1,0 +1,93 @@
+{
+  "name": "unlogo",
+  "version": "0.1.0",
+  "description": "Find favicons, display logos and avatars, and generate site icons with Vite.",
+  "license": "MIT",
+  "author": "onmax",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onmax/unlogo.git"
+  },
+  "homepage": "https://github.com/onmax/unlogo#readme",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "default": "./dist/vue.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "build": "tsc",
+    "lint": "prettier --check . && tsc --noEmit",
+    "test": "pnpm build && node --test test/*.test.mjs",
+    "check": "pnpm lint && pnpm test && publint",
+    "fmt": "prettier --write ."
+  },
+  "dependencies": {
+    "tldts": "^7.0.0"
+  },
+  "peerDependencies": {
+    "@vite-pwa/assets-generator": ">=1",
+    "sharp": ">=0.33",
+    "vue": "^3.5",
+    "react": ">=18",
+    "vite": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "@vite-pwa/assets-generator": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "latest",
+    "prettier": "latest",
+    "publint": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "vue": "latest",
+    "vite": "latest",
+    "sharp": "latest",
+    "@vite-pwa/assets-generator": "latest",
+    "@vue/server-renderer": "latest",
+    "jsdom": "latest"
+  }
+}
