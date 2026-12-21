@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import { resolve, basename, relative, dirname, sep } from "node:path";
 import { instructions } from "@vite-pwa/assets-generator/api/instructions";
 import { generateManifestIconsEntry } from "@vite-pwa/assets-generator/api/generate-manifest-icons-entry";
-import { parse } from "parse5";
+import * as parse5 from "parse5";
 import type { Plugin, ResolvedConfig } from "vite";
+import { headChildNodes } from "./head.js";
 
 interface Options {
   logo: string;
@@ -20,19 +21,24 @@ async function generate(config: ResolvedConfig, { logo, manifest }: Options) {
     basePath: config.base,
     resolveSvgName: () => "favicon.svg",
   });
-  const files = new Map<string, { data: Buffer; type: string }>();
-  const links: Record<string, string>[] = [];
-  for (const asset of [
+  const assets = [
     ...Object.values(plan.favicon),
     ...Object.values(plan.transparent),
     ...Object.values(plan.maskable),
     ...Object.values(plan.apple),
-  ]) {
+  ];
+  const links: Record<string, string>[] = [];
+  for (const asset of assets) {
     if (asset.linkObject) {
       const { id, ...attrs } = asset.linkObject;
       links.push(attrs);
     }
-    files.set(asset.name, { data: await asset.buffer(), type: asset.mimeType });
+  }
+  const buffers = await Promise.all(assets.map((asset) => asset.buffer()));
+  const files = new Map<string, { data: Buffer; type: string }>();
+  for (let i = 0; i < assets.length; i++) {
+    const asset = assets[i];
+    files.set(asset.name, { data: buffers[i], type: asset.mimeType });
   }
   if (manifest) {
     const name = "manifest.webmanifest";
@@ -110,18 +116,12 @@ export function siteIcons(options: Options): Plugin {
         config.base === "./" || config.base === ""
           ? relative(dirname(context.filename), config.root).split(sep).join("/")
           : "";
-      const root = parse(html).childNodes.find((n) => n.nodeName === "html");
-      const head =
-        root && "childNodes" in root
-          ? root.childNodes.find((n) => n.nodeName === "head")
-          : undefined;
       const rels = new Set<string>();
-      if (head && "childNodes" in head)
-        for (const tag of head.childNodes) {
-          if (tag.nodeName !== "link" || !("attrs" in tag)) continue;
-          const rel = tag.attrs.find((a) => a.name === "rel")?.value;
-          for (const token of rel?.toLowerCase().split(/\s+/) ?? []) rels.add(token);
-        }
+      for (const tag of headChildNodes(parse5, html)) {
+        if (tag.nodeName !== "link" || !("attrs" in tag)) continue;
+        const rel = tag.attrs.find((a) => a.name === "rel")?.value;
+        for (const token of rel?.toLowerCase().split(/\s+/) ?? []) rels.add(token);
+      }
       return (await assets()).links
         .filter((l) => !rels.has(l.rel))
         .map((attrs) => ({
