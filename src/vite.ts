@@ -46,6 +46,16 @@ async function generate(config: ResolvedConfig, { logo, manifest }: Options) {
   return { files, links };
 }
 export function siteIcons(options: Options): Plugin {
+  const names = new Set([
+    "favicon.ico",
+    "pwa-64x64.png",
+    "pwa-192x192.png",
+    "pwa-512x512.png",
+    "maskable-icon-512x512.png",
+    "apple-touch-icon-180x180.png",
+  ]);
+  if (/\.svg$/i.test(options.logo)) names.add("favicon.svg");
+  if (options.manifest) names.add("manifest.webmanifest");
   let config: ResolvedConfig;
   let pending: ReturnType<typeof generate> | undefined;
   function assets() {
@@ -72,7 +82,7 @@ export function siteIcons(options: Options): Plugin {
           this.emitFile({ type: "asset", fileName, source: data });
     },
     watchChange(id) {
-      if (id === resolve(config.root, options.logo)) pending = undefined;
+      if (resolve(id) === resolve(config.root, options.logo)) pending = undefined;
     },
     configureServer(server) {
       const invalidate = (path: string) => {
@@ -85,12 +95,7 @@ export function siteIcons(options: Options): Plugin {
           const path = req.url?.split("?")[0];
           if (!path?.startsWith(config.base)) return next();
           const name = path.slice(config.base.length);
-          if (
-            !/^(?:favicon\.(?:ico|svg)|(?:apple-touch-icon|pwa|maskable-icon)-\d+x\d+\.png|manifest\.webmanifest)$/.test(
-              name,
-            )
-          )
-            return next();
+          if (!names.has(name)) return next();
           const file = (await assets()).files.get(name);
           if (!file) return next();
           res.setHeader("content-type", file.type);

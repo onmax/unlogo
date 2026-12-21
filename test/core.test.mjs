@@ -12,7 +12,15 @@ test("URLs retain the origin, never the path or query", () => {
     expect(() => favicon(url)).toThrow(TypeError);
 });
 test("does not construct external URLs for local hosts", () => {
-  for (const site of ["localhost", "127.0.0.1", "[::1]", "office.local.", "printer.home.arpa"])
+  for (const site of [
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+    "office.local.",
+    "printer.home.arpa",
+    "printer.home.arpa..",
+    "localhost..",
+  ])
     expect(() => favicon(site, { provider: "google" })).toThrow(TypeError);
 });
 test("handles and providers", () => {

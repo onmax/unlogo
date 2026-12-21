@@ -79,3 +79,12 @@ export function describe(props: ImageProps) {
     fit: person ? "cover" : "contain",
   } as const;
 }
+
+export function checkHydratedImage(
+  image: HTMLImageElement | null | undefined,
+  onError: () => void,
+) {
+  if (!image?.complete || image.naturalWidth) return;
+  if (image.decode) void image.decode().catch(onError);
+  else onError();
+}

@@ -1,5 +1,6 @@
 import { computed, h, defineComponent, onMounted, ref, watch } from "vue";
 import {
+  checkHydratedImage,
   describe,
   type AvatarProps,
   type FaviconProps,
@@ -20,7 +21,10 @@ function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[])
         },
       );
       onMounted(() => {
-        if (element.value?.complete && !element.value.naturalWidth) index.value = 1;
+        const photo = element.value;
+        checkHydratedImage(photo, () => {
+          if (element.value === photo) index.value = 1;
+        });
       });
       return () => {
         const { urls, style, alt, text, fit } = image.value;

@@ -23,7 +23,7 @@ export function siteUrl(site: Site) {
 export function faviconUrl(site: Site, { size = 32, provider = "origin" }: IconOptions = {}) {
   const url = siteUrl(site);
   if (provider === "origin") return url.origin + "/favicon.ico";
-  const name = url.hostname.replace(/\.$/, "");
+  const name = url.hostname.replace(/\.+$/, "");
   if (
     !name.includes(".") ||
     name === "home.arpa" ||

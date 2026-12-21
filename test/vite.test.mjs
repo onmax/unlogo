@@ -59,7 +59,8 @@ test("dev middleware ignores unrelated requests and retries a missing logo", asy
       );
     });
   expect(await request("/docs/@vite/client")).toBeNull();
-  expect(await request("/docs/unrelated.png")).toBeNull();
+  for (const name of ["unrelated.png", "manifest.webmanifest", "pwa-123x123.png"])
+    expect(await request("/docs/" + name)).toBeNull();
   await expect(request("/docs/favicon.ico")).rejects.toMatchObject({ code: "ENOENT" });
   await writeFile(
     join(root, "logo.svg"),

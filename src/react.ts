@@ -2,6 +2,7 @@
 
 import { createElement as h, useEffect, useRef, useState } from "react";
 import {
+  checkHydratedImage,
   describe,
   type AvatarProps,
   type FaviconProps,
@@ -13,7 +14,10 @@ function Picture({ image }: { image: ReturnType<typeof describe> }) {
   const [index, next] = useState(0);
   const element = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    if (element.current?.complete && !element.current.naturalWidth) next(1);
+    const photo = element.current;
+    checkHydratedImage(photo, () => {
+      if (element.current === photo) next(1);
+    });
   }, []);
   const { urls, style, alt, text, fit } = image;
   const src = urls[index];
