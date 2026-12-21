@@ -14,7 +14,7 @@ function Picture({ image }: { image: ReturnType<typeof describe> }) {
   return h(
     "span",
     {
-      style,
+      style: style(src),
       role: alt ? "img" : undefined,
       "aria-label": alt || undefined,
       "aria-hidden": !alt || undefined,

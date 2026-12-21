@@ -12,6 +12,10 @@ test("URLs retain the origin, never the path or query", () => {
   for (const url of ["javascript:alert(1)", "file:///tmp", "https://user:pass@vite.dev", ""])
     assert.throws(() => favicon(url), TypeError);
 });
+test("does not construct external URLs for local hosts", () => {
+  for (const site of ["localhost", "127.0.0.1", "[::1]", "office.local."])
+    assert.throws(() => favicon(site, { provider: "google" }), TypeError);
+});
 test("handles and providers", () => {
   assert.equal(iconOf("@onmax"), "https://github.com/onmax.png?size=64");
   assert.equal(avatar("bluesky:a/b"), "https://unavatar.io/bluesky/a%2Fb?fallback=false");

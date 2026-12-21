@@ -21,14 +21,17 @@ async function generate(config: ResolvedConfig, { logo, manifest }: Options) {
     resolveSvgName: () => "favicon.svg",
   });
   const files = new Map<string, { data: Buffer; type: string }>();
-  const links: { rel: string; html: string }[] = [];
+  const links: Record<string, string>[] = [];
   for (const asset of [
     ...Object.values(plan.favicon),
     ...Object.values(plan.transparent),
     ...Object.values(plan.maskable),
     ...Object.values(plan.apple),
   ]) {
-    if (asset.link && asset.linkObject) links.push({ rel: asset.linkObject.rel, html: asset.link });
+    if (asset.linkObject) {
+      const { id, ...attrs } = asset.linkObject;
+      links.push(attrs);
+    }
     files.set(asset.name, { data: await asset.buffer(), type: asset.mimeType });
   }
   if (manifest) {
@@ -37,7 +40,7 @@ async function generate(config: ResolvedConfig, { logo, manifest }: Options) {
     files.set(name, { data: Buffer.from(JSON.stringify(json)), type: "application/manifest+json" });
     links.push({
       rel: "manifest",
-      html: '<link rel="manifest" href="' + config.base + name + '">',
+      href: config.base + name,
     });
   }
   return { files, links };
@@ -89,11 +92,9 @@ export function siteIcons(options: Options): Plugin {
           const rel = tag.attrs.find((a) => a.name === "rel")?.value;
           for (const token of rel?.toLowerCase().split(/\s+/) ?? []) rels.add(token);
         }
-      const markup = (await assets()).links
+      return (await assets()).links
         .filter((l) => !rels.has(l.rel))
-        .map((l) => l.html)
-        .join("\n");
-      return html.replace(/<\/head\s*>/i, () => markup + "\n</head>");
+        .map((attrs) => ({ tag: "link", attrs, injectTo: "head" as const }));
     },
   };
 }

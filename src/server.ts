@@ -84,7 +84,8 @@ async function fromHtml(site: Site, html: string) {
   const head =
     root && "childNodes" in root ? root.childNodes.find((e) => e.nodeName === "head") : undefined;
   const tags = head && "childNodes" in head ? head.childNodes : [];
-  let base = siteUrl(site);
+  const page = siteUrl(site);
+  let base: URL | undefined;
   const candidates: { href: string; apple: boolean; size: number }[] = [];
   for (const tag of tags) {
     if (!("attrs" in tag)) continue;
@@ -94,7 +95,7 @@ async function fromHtml(site: Site, html: string) {
       sizes = "",
     } = Object.fromEntries(tag.attrs.map((a) => [a.name, a.value]));
     if (!href) continue;
-    if (tag.nodeName === "base" && URL.canParse(href, base)) base = new URL(href, base);
+    if (tag.nodeName === "base" && !base) base = URL.parse(href, page) ?? page;
     if (tag.nodeName !== "link") continue;
     const tokens = rel.toLowerCase().split(/\s+/);
     const apple = tokens.some(
@@ -106,6 +107,7 @@ async function fromHtml(site: Site, html: string) {
       .reduce((max, s) => Math.max(max, s === "any" ? Infinity : parseInt(s) || 0), 0);
     candidates.push({ href, apple, size });
   }
+  base ??= page;
   candidates.sort((a, b) => Number(b.apple) - Number(a.apple) || b.size - a.size);
   for (const { href } of candidates) {
     if (!URL.canParse(href, base)) continue;

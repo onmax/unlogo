@@ -38,11 +38,14 @@ for (const framework of ["react", "vue"]) {
       src: "/day",
       darkSrc: "/night",
       background: "#111",
-      plate: "light",
+      analysis: { opaqueEdges: false, luminance: [0] },
       alt: "Example",
     });
     assert.equal(root.querySelector("img").getAttribute("src"), "/night");
     assert.equal(root.firstChild.getAttribute("aria-label"), "Example");
+    assert.equal(root.firstChild.style.backgroundColor, "");
+    await fail();
+    assert.equal(root.firstChild.style.backgroundColor, "rgb(255, 255, 255)");
     await render(Favicon, { url: "vite.dev", alt: "" });
     assert.equal(root.querySelector("img").src, "https://vite.dev/favicon.ico");
     assert.equal(root.firstChild.getAttribute("aria-hidden"), "true");

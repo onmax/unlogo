@@ -19,7 +19,13 @@ export function siteUrl(site: Site) {
 export function faviconUrl(site: Site, { size = 32, provider = "origin" }: IconOptions = {}) {
   const url = siteUrl(site);
   if (provider === "origin") return url.origin + "/favicon.ico";
-  const host = encodeURIComponent(url.hostname);
+  const name = url.hostname.replace(/\.$/, "");
+  if (
+    !name.includes(".") ||
+    /^(?:[0-9.]+|\[.*\])$|\.(?:local|localhost|internal|test|invalid)$/i.test(name)
+  )
+    throw new TypeError("Expected a public hostname");
+  const host = encodeURIComponent(name);
   return provider === "google"
     ? "https://www.google.com/s2/favicons?domain=" + host + "&sz=" + size
     : "https://icons.duckduckgo.com/ip3/" + host + ".ico";

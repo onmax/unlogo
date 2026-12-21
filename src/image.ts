@@ -45,15 +45,15 @@ export function describe(props: ImageProps) {
         .join("")
     : Array.from(label || (site ? siteUrl(site).hostname : ""))[0];
   const urls = Array.from(new Set(sources.filter((s): s is string => !!s)));
-  const style = {
+  const style = (src?: string) => ({
     width: size + "px",
     height: size + "px",
     display: "inline-grid",
     placeItems: "center",
     verticalAlign: "middle",
     ...(person ? { borderRadius: "50%", overflow: "hidden" } : {}),
-    ...(mark ? logoStyle(props.analysis, props) : {}),
-  };
+    ...(mark ? logoStyle(src && src === props.src ? props.analysis : undefined, props) : {}),
+  });
   return {
     urls,
     style,

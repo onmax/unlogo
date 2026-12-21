@@ -24,7 +24,7 @@ function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[])
         return h(
           "span",
           {
-            style,
+            style: style(src),
             role: alt ? "img" : undefined,
             "aria-label": alt || undefined,
             "aria-hidden": !alt || undefined,

@@ -5,7 +5,7 @@ import { logoStyle } from "../dist/index.js";
 test("discovers declared icons without a network request", async () => {
   const page = "https://vite.dev/guide/";
   const html =
-    '<base href="/images/"><link rel="icon" href="small.png" sizes="16x16"><link rel="shortcut icon" href="large.png" sizes="64x64">';
+    '<base href="/images/"><base href="/wrong/"><link rel="icon" href="small.png" sizes="16x16"><link rel="shortcut icon" href="large.png" sizes="64x64">';
   assert.equal(await resolveFavicon(page, { html }), "https://vite.dev/images/large.png");
   assert.equal(
     await resolveFavicon(page, { html: html + '<link rel="apple-touch-icon" href="/touch.png">' }),
