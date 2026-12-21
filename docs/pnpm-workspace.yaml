@@ -1,0 +1,22 @@
+minimumReleaseAgeExclude:
+  - '@vite-hub/auth@0.17.0'
+  - '@vite-hub/blob@0.17.0'
+  - '@vite-hub/comments@0.17.0'
+  - '@vite-hub/content@0.17.0'
+  - '@vite-hub/database@0.17.0'
+  - '@vite-hub/docs@0.17.0'
+  - '@vite-hub/env@0.17.0'
+  - '@vite-hub/forge@0.17.0'
+  - '@vite-hub/kit@0.17.0'
+  - '@vite-hub/markdown-template@0.17.0'
+  - '@vite-hub/rate-limit@0.17.0'
+  - '@vite-hub/realtime@0.17.0'
+  - '@vite-hub/runtime@0.17.0'
+  - '@vite-hub/sandbox@0.17.0'
+  - '@vite-hub/source@0.17.0'
+  - '@vite-hub/ui@0.17.0'
+  - '@vite-hub/web-container@0.17.0'
+  - '@vite-hub/workspace@0.17.0'
+
+allowBuilds:
+  esbuild: true
