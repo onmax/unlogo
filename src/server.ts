@@ -49,7 +49,7 @@ export async function fetchFavicon(
   }: FetchOptions = {},
 ) {
   signal?.throwIfAborted();
-  let hostname = siteUrl(site).hostname.replace(/\.$/, "");
+  let hostname = siteUrl(site).hostname.replace(/\.+$/, "");
   const { domain, isIcann, isPrivate, isSpecialUse } = parse(hostname, {
     allowPrivateDomains: true,
     detectSpecialUse: true,

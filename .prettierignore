@@ -1,3 +1,4 @@
 docs
 pnpm-lock.yaml
 dist
+.vite-doctor

@@ -6,10 +6,14 @@ export interface IconOptions {
 }
 
 export function siteUrl(site: Site) {
+  if (site instanceof URL && /^https?:$/.test(site.protocol) && !site.username && !site.password)
+    return site;
   const text = String(site).trim();
   if (!text || /^[/?#]/.test(text)) throw new TypeError("Expected a hostname or HTTP URL");
   const url = new URL(
-    /^[a-z][\w+.-]*:/i.test(text) && !/^[\w.-]+:\d+(?:\/|$)/.test(text) ? text : "https://" + text,
+    /^[a-z][\w+.-]*:/i.test(text) && !/^[\w.-]+:\d+(?:[/?#]|$)/.test(text)
+      ? text
+      : "https://" + text,
   );
   if (!["https:", "http:"].includes(url.protocol) || url.username || url.password)
     throw new TypeError("Expected an HTTP URL without credentials");
@@ -19,10 +23,13 @@ export function siteUrl(site: Site) {
 export function faviconUrl(site: Site, { size = 32, provider = "origin" }: IconOptions = {}) {
   const url = siteUrl(site);
   if (provider === "origin") return url.origin + "/favicon.ico";
-  const name = url.hostname.replace(/\.$/, "");
+  const name = url.hostname.replace(/\.+$/, "");
   if (
     !name.includes(".") ||
-    /^(?:[0-9.]+|\[.*\])$|\.(?:local|localhost|internal|test|invalid)$/i.test(name)
+    name === "home.arpa" ||
+    /^(?:[0-9.]+|\[.*\])$|\.(?:local|localhost|internal|test|invalid|home\.arpa|onion|example)$/i.test(
+      name,
+    )
   )
     throw new TypeError("Expected a public hostname");
   const host = encodeURIComponent(name);

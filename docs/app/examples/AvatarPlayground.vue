@@ -9,7 +9,7 @@ const name = ref("Ada Lovelace");
   <div class="grid w-full gap-2 text-left">
     <label for="author" class="font-medium">Name</label>
     <div class="flex items-center gap-3">
-      <Avatar :name="name" :size="48" class="shrink-0 bg-elevated font-medium" />
+      <Avatar :name :size="48" class="shrink-0 bg-elevated font-medium" />
       <input
         id="author"
         v-model="name"

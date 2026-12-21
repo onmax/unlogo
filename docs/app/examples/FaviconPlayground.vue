@@ -32,7 +32,7 @@ function preview() {
         aria-describedby="result"
         class="min-w-0 flex-1 rounded-md border border-default px-3 py-2 text-base"
       />
-      <button class="cursor-pointer rounded-md bg-inverted px-4 font-medium text-inverted">
+      <button type="submit" class="cursor-pointer rounded-md bg-inverted px-4 font-medium text-inverted">
         Show icon
       </button>
     </div>
@@ -41,7 +41,7 @@ function preview() {
       <template v-else>
         <img
           :key="src"
-          :src="src"
+          :src
           alt=""
           width="32"
           height="32"

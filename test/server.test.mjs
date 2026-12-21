@@ -1,51 +1,48 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect, vi } from "vitest";
 import { resolveFavicon, fetchFavicon, faviconResponse, analyzeLogo } from "../dist/server.js";
 import { logoStyle } from "../dist/index.js";
 test("discovers declared icons without a network request", async () => {
   const page = "https://vite.dev/guide/";
   const html =
     '<base href="/images/"><base href="/wrong/"><link rel="icon" href="small.png" sizes="16x16"><link rel="shortcut icon" href="large.png" sizes="64x64">';
-  assert.equal(await resolveFavicon(page, { html }), "https://vite.dev/images/large.png");
-  assert.equal(
+  expect(await resolveFavicon(page, { html })).toBe("https://vite.dev/images/large.png");
+  expect(
     await resolveFavicon(page, { html: html + '<link rel="apple-touch-icon" href="/touch.png">' }),
-    "https://vite.dev/touch.png",
-  );
-  assert.equal(
-    await resolveFavicon(page, { html: '<link rel="icon" href="data:bad">' }),
+  ).toBe("https://vite.dev/touch.png");
+  expect(await resolveFavicon(page, { html: '<link rel="icon" href="data:bad">' })).toBe(
     "https://vite.dev/favicon.ico",
   );
 });
-test("keeps queries and local addresses off providers and bounds responses", async (t) => {
-  const mock = t.mock.method(
-    globalThis,
-    "fetch",
+test("keeps queries and local addresses off providers and bounds responses", async () => {
+  const mock = vi.spyOn(globalThis, "fetch").mockImplementation(
     async (url) =>
       new Response(url.includes("google") ? new Uint8Array(140000) : "icon", {
         headers: { "Content-Type": "image/png" },
       }),
   );
   for (const site of ["localhost", "127.0.0.1", "a.local", "10.0.0.1"])
-    assert.equal(await fetchFavicon(site), null);
-  assert.equal(mock.mock.callCount(), 0);
+    expect(await fetchFavicon(site)).toBe(null);
+  expect(mock.mock.calls.length).toBe(0);
   const r = await fetchFavicon("vite.dev/page?private");
-  assert.equal(r.provider, "duckduckgo");
-  assert.equal(mock.mock.calls.length, 2);
-  assert.equal(mock.mock.calls[0].arguments[0].includes("private"), false);
-  assert.equal(await (await faviconResponse("vite.dev")).text(), "icon");
-  await assert.rejects(fetchFavicon("vite.dev", { signal: AbortSignal.abort() }), {
+  expect(r.provider).toBe("duckduckgo");
+  expect(mock.mock.calls.length).toBe(2);
+  expect(mock.mock.calls[0][0].includes("private")).toBe(false);
+  expect(await (await faviconResponse("vite.dev")).text()).toBe("icon");
+  await expect(fetchFavicon("vite.dev", { signal: AbortSignal.abort() })).rejects.toMatchObject({
     name: "AbortError",
   });
 });
-test("stops at tenant boundaries", async (t) => {
-  const mock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
+test("stops at tenant boundaries", async () => {
+  const mock = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async () => new Response(null, { status: 404 }));
   const result = await faviconResponse("a.owner.github.io.", {
     providers: ["google"],
     parentDomain: true,
     fallback: "initial",
   });
-  assert.match(await result.text(), />A</);
-  assert.equal(mock.mock.callCount(), 2);
+  expect(await result.text()).toMatch(/>A</);
+  expect(mock.mock.calls.length).toBe(2);
 });
 test("adds contrast only for a mark that needs it", async () => {
   for (const fill of ["black", "white"]) {
@@ -57,17 +54,16 @@ test("adds contrast only for a mark that needs it", async () => {
       ),
     );
     const dark = fill === "black";
-    assert.equal(
-      logoStyle(mark, { background: dark ? "#111" : "#fff" }).backgroundColor,
+    expect(logoStyle(mark, { background: dark ? "#111" : "#fff" }).backgroundColor).toBe(
       dark ? "#fff" : "#000",
     );
-    assert.deepEqual(logoStyle(mark, { background: dark ? "#fff" : "#111" }), {});
-    assert.deepEqual(logoStyle({ ...mark, opaqueEdges: true }, { background: "#fff" }), {});
+    expect(logoStyle(mark, { background: dark ? "#fff" : "#111" })).toEqual({});
+    expect(logoStyle({ ...mark, opaqueEdges: true }, { background: "#fff" })).toEqual({});
   }
 });
-test("parallel mode prefers the first provider and cancels a pending fallback", async (t) => {
+test("parallel mode prefers the first provider and cancels a pending fallback", async () => {
   let cancelled = false;
-  const mock = t.mock.method(globalThis, "fetch", async (url, { signal }) => {
+  const mock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, { signal }) => {
     if (url.includes("google"))
       return new Response("png", { headers: { "content-type": "image/png" } });
     return new Promise((_, reject) =>
@@ -77,7 +73,7 @@ test("parallel mode prefers the first provider and cancels a pending fallback", 
       }),
     );
   });
-  assert.equal((await fetchFavicon("vite.dev", { parallel: true })).provider, "google");
-  assert.equal(mock.mock.callCount(), 2);
-  assert.equal(cancelled, true);
+  expect((await fetchFavicon("vite.dev", { parallel: true })).provider).toBe("google");
+  expect(mock.mock.calls.length).toBe(2);
+  expect(cancelled).toBe(true);
 });
