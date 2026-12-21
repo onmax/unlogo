@@ -4,3 +4,4 @@ dist
 .nuxt
 *.tgz
 .DS_Store
+.vite-doctor

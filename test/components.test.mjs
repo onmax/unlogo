@@ -1,9 +1,5 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { JSDOM } from "jsdom";
-const { window } = new JSDOM("<div></div>");
-for (const key of ["window", "document", "Element", "HTMLElement", "SVGElement"])
-  globalThis[key] = window[key];
+// @vitest-environment jsdom
+import { test, expect } from "vitest";
 const { h, createApp, ref, nextTick } = await import("vue");
 const { createElement } = await import("react");
 const { createRoot } = await import("react-dom/client");
@@ -29,11 +25,11 @@ for (const framework of ["react", "vue"]) {
     }
     await render(Avatar, { name: "Max Garcia", src: "/photo", user: "@max" });
     await fail();
-    assert.match(root.querySelector("img").src, /github.com\/max.png/);
+    expect(root.querySelector("img").src).toMatch(/github.com\/max.png/);
     await fail();
-    assert.equal(root.textContent, "MG");
+    expect(root.textContent).toBe("MG");
     await render(Avatar, { name: "Joy", src: "/new" });
-    assert.equal(root.querySelector("img").getAttribute("src"), "/new");
+    expect(root.querySelector("img").getAttribute("src")).toBe("/new");
     await render(Logo, {
       src: "/day",
       darkSrc: "/night",
@@ -41,14 +37,14 @@ for (const framework of ["react", "vue"]) {
       analysis: { opaqueEdges: false, luminance: [0] },
       alt: "Example",
     });
-    assert.equal(root.querySelector("img").getAttribute("src"), "/night");
-    assert.equal(root.firstChild.getAttribute("aria-label"), "Example");
-    assert.equal(root.firstChild.style.backgroundColor, "");
+    expect(root.querySelector("img").getAttribute("src")).toBe("/night");
+    expect(root.firstChild.getAttribute("aria-label")).toBe("Example");
+    expect(root.firstChild.style.backgroundColor).toBe("");
     await fail();
-    assert.equal(root.firstChild.style.backgroundColor, "rgb(255, 255, 255)");
+    expect(root.firstChild.style.backgroundColor).toBe("rgb(255, 255, 255)");
     await render(Favicon, { url: "vite.dev", alt: "" });
-    assert.equal(root.querySelector("img").src, "https://vite.dev/favicon.ico");
-    assert.equal(root.firstChild.getAttribute("aria-hidden"), "true");
+    expect(root.querySelector("img").src).toBe("https://vite.dev/favicon.ico");
+    expect(root.firstChild.getAttribute("aria-hidden")).toBe("true");
     vue?.unmount();
     react?.unmount();
   });

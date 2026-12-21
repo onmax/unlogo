@@ -43,9 +43,10 @@
   "scripts": {
     "build": "tsc",
     "lint": "prettier --check . && tsc --noEmit",
-    "test": "pnpm build && node --test test/*.test.mjs",
-    "check": "pnpm lint && pnpm test && publint",
-    "fmt": "prettier --write ."
+    "test": "pnpm build && vitest run",
+    "check": "pnpm lint && pnpm check:doctor && pnpm test && publint",
+    "fmt": "prettier --write .",
+    "check:doctor": "vite-doctor . --strict --max-warnings 0 --no-cache --config doctor.config.json --format text"
   },
   "dependencies": {
     "parse5": "^8.1.1",
@@ -89,6 +90,8 @@
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
+    "vite-doctor": "0.9.4",
+    "vitest": "5.1.2",
     "vue": "^3.5.48"
   }
 }

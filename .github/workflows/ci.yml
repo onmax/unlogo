@@ -20,4 +20,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm --dir docs install --frozen-lockfile
+      - run: pnpm exec vite-doctor docs --framework vue --strict --max-warnings 0 --no-cache --format text
       - run: pnpm --dir docs build
