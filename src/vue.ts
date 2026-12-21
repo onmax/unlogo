@@ -1,0 +1,61 @@
+import { h, defineComponent, ref, watch } from "vue";
+import {
+  describe,
+  type AvatarProps,
+  type FaviconProps,
+  type LogoProps,
+  type ImageProps,
+} from "./image.js";
+export type { AvatarProps, FaviconProps, LogoProps };
+function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[]) {
+  return defineComponent(
+    (props: T) => {
+      const index = ref(0);
+      watch(
+        () => JSON.stringify(describe(props).urls),
+        () => {
+          index.value = 0;
+        },
+        { flush: "sync" },
+      );
+      return () => {
+        const { urls, style, alt, text, fit } = describe(props);
+        const src = urls[index.value];
+        return h(
+          "span",
+          {
+            style,
+            role: alt ? "img" : undefined,
+            "aria-label": alt || undefined,
+            "aria-hidden": !alt || undefined,
+          },
+          src
+            ? h("img", {
+                key: src,
+                src,
+                alt: "",
+                style: { width: "100%", height: "100%", objectFit: fit },
+                onError: () => {
+                  index.value++;
+                },
+              })
+            : text,
+        );
+      };
+    },
+    { name, props: keys },
+  );
+}
+export const Avatar = picture<AvatarProps>("Avatar", ["name", "src", "user", "alt", "size"]);
+export const Favicon = picture<FaviconProps>("Favicon", ["url", "alt", "size", "provider"]);
+export const Logo = picture<LogoProps>("Logo", [
+  "src",
+  "darkSrc",
+  "domain",
+  "alt",
+  "background",
+  "plate",
+  "analysis",
+  "size",
+  "provider",
+]);

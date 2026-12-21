@@ -1,0 +1,64 @@
+import { avatar, faviconUrl, siteUrl, type Provider, type Site } from "./index.js";
+import { logoStyle, isDark, type Analysis, type Plate } from "./contrast.js";
+interface Common {
+  size?: number;
+  alt?: string;
+}
+export interface AvatarProps extends Common {
+  name: string;
+  src?: string;
+  user?: string;
+}
+export interface FaviconProps extends Common {
+  url: Site;
+  provider?: Provider;
+}
+export interface LogoProps extends Common {
+  src?: string;
+  darkSrc?: string;
+  domain?: Site;
+  provider?: Provider;
+  background?: string;
+  analysis?: Analysis;
+  plate?: Plate;
+}
+export type ImageProps = AvatarProps | FaviconProps | LogoProps;
+
+export function describe(props: ImageProps) {
+  const person = "name" in props;
+  const mark = !person && !("url" in props);
+  const size = props.size ?? ("url" in props ? 16 : 32);
+  const label = person ? props.name : props.alt;
+  const site = "url" in props ? props.url : mark ? props.domain : undefined;
+  const sources: (string | undefined)[] = [];
+  if (mark && props.darkSrc && props.background && isDark(props.background))
+    sources.push(props.darkSrc);
+  if ("src" in props) sources.push(props.src);
+  if (person && props.user) sources.push(avatar(props.user, size * 2));
+  if (site && !person) sources.push(faviconUrl(site, { size: size * 2, provider: props.provider }));
+  const text = person
+    ? props.name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => Array.from(p)[0])
+        .join("")
+    : Array.from(label || (site ? siteUrl(site).hostname : ""))[0];
+  const urls = Array.from(new Set(sources.filter((s): s is string => !!s)));
+  const style = {
+    width: size + "px",
+    height: size + "px",
+    display: "inline-grid",
+    placeItems: "center",
+    verticalAlign: "middle",
+    ...(person ? { borderRadius: "50%", overflow: "hidden" } : {}),
+    ...(mark ? logoStyle(props.analysis, props) : {}),
+  };
+  return {
+    urls,
+    style,
+    alt: props.alt ?? label ?? "",
+    text: text?.toUpperCase() || "?",
+    fit: person ? "cover" : "contain",
+  } as const;
+}
