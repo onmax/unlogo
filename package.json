@@ -48,14 +48,15 @@
     "fmt": "prettier --write ."
   },
   "dependencies": {
+    "parse5": "^8.1.1",
     "tldts": "^7.0.0"
   },
   "peerDependencies": {
     "@vite-pwa/assets-generator": ">=1",
-    "sharp": ">=0.33",
-    "vue": "^3.5",
     "react": ">=18",
-    "vite": ">=6"
+    "sharp": ">=0.33",
+    "vite": ">=6",
+    "vue": "^3.5"
   },
   "peerDependenciesMeta": {
     "@vite-pwa/assets-generator": {
@@ -75,19 +76,19 @@
     }
   },
   "devDependencies": {
-    "typescript": "latest",
-    "prettier": "latest",
-    "publint": "latest",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "vue": "latest",
-    "vite": "latest",
-    "sharp": "latest",
     "@vite-pwa/assets-generator": "latest",
     "@vue/server-renderer": "latest",
-    "jsdom": "latest"
+    "jsdom": "latest",
+    "prettier": "latest",
+    "publint": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "sharp": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vue": "latest"
   }
 }

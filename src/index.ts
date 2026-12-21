@@ -48,3 +48,4 @@ export function logo(site: Site, options: IconOptions = {}) {
 export function iconOf(value: Site) {
   return typeof value === "string" && value.startsWith("@") ? avatar(value) : faviconUrl(value);
 }
+export { logoStyle, type Analysis, type Plate } from "./contrast.js";
