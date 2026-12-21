@@ -1,4 +1,6 @@
-import { createElement as h, useState } from "react";
+"use client";
+
+import { createElement as h, useEffect, useRef, useState } from "react";
 import {
   describe,
   type AvatarProps,
@@ -9,6 +11,10 @@ import {
 export type { AvatarProps, FaviconProps, LogoProps };
 function Picture({ image }: { image: ReturnType<typeof describe> }) {
   const [index, next] = useState(0);
+  const element = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (element.current?.complete && !element.current.naturalWidth) next(1);
+  }, []);
   const { urls, style, alt, text, fit } = image;
   const src = urls[index];
   return h(
@@ -22,6 +28,7 @@ function Picture({ image }: { image: ReturnType<typeof describe> }) {
     src
       ? h("img", {
           key: src,
+          ref: element,
           src,
           alt: "",
           style: { width: "100%", height: "100%", objectFit: fit },

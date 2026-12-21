@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { resolve, basename } from "node:path";
+import { resolve, basename, relative, dirname, sep } from "node:path";
 import { instructions } from "@vite-pwa/assets-generator/api/instructions";
 import { generateManifestIconsEntry } from "@vite-pwa/assets-generator/api/generate-manifest-icons-entry";
 import { parse } from "parse5";
@@ -48,29 +48,50 @@ async function generate(config: ResolvedConfig, { logo, manifest }: Options) {
 export function siteIcons(options: Options): Plugin {
   let config: ResolvedConfig;
   let pending: ReturnType<typeof generate> | undefined;
-  const assets = () => (pending ??= generate(config, options));
+  function assets() {
+    if (pending) return pending;
+    const task = generate(config, options);
+    pending = task;
+    task.catch(() => {
+      if (pending === task) pending = undefined;
+    });
+    return task;
+  }
   return {
     name: "unlogo:site-icons",
+    applyToEnvironment(environment) {
+      return environment.config.consumer === "client";
+    },
     configResolved(value) {
       config = value;
     },
     async buildStart() {
       this.addWatchFile(resolve(config.root, options.logo));
-      pending = undefined;
       if (config.command === "build")
         for (const [fileName, { data }] of (await assets()).files)
           this.emitFile({ type: "asset", fileName, source: data });
     },
+    watchChange(id) {
+      if (id === resolve(config.root, options.logo)) pending = undefined;
+    },
     configureServer(server) {
-      server.watcher.on("change", (path) => {
+      const invalidate = (path: string) => {
         if (path === resolve(config.root, options.logo)) pending = undefined;
-      });
+      };
+      for (const event of ["add", "change", "unlink"] as const)
+        server.watcher.on(event, invalidate);
       server.middlewares.use(async (req, res, next) => {
         try {
           const path = req.url?.split("?")[0];
           if (!path?.startsWith(config.base)) return next();
           const name = path.slice(config.base.length);
-          const file = name && (await assets()).files.get(name);
+          if (
+            !/^(?:favicon\.(?:ico|svg)|(?:apple-touch-icon|pwa|maskable-icon)-\d+x\d+\.png|manifest\.webmanifest)$/.test(
+              name,
+            )
+          )
+            return next();
+          const file = (await assets()).files.get(name);
           if (!file) return next();
           res.setHeader("content-type", file.type);
           res.end(file.data);
@@ -79,7 +100,11 @@ export function siteIcons(options: Options): Plugin {
         }
       });
     },
-    async transformIndexHtml(html) {
+    async transformIndexHtml(html, context) {
+      const prefix =
+        config.base === "./" || config.base === ""
+          ? relative(dirname(context.filename), config.root).split(sep).join("/")
+          : "";
       const root = parse(html).childNodes.find((n) => n.nodeName === "html");
       const head =
         root && "childNodes" in root
@@ -94,7 +119,13 @@ export function siteIcons(options: Options): Plugin {
         }
       return (await assets()).links
         .filter((l) => !rels.has(l.rel))
-        .map((attrs) => ({ tag: "link", attrs, injectTo: "head" as const }));
+        .map((attrs) => ({
+          tag: "link",
+          attrs: prefix
+            ? { ...attrs, href: prefix + "/" + attrs.href.replace(/^\.\//, "") }
+            : attrs,
+          injectTo: "head" as const,
+        }));
     },
   };
 }

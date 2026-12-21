@@ -10,8 +10,11 @@ export function luminance(r: number, g: number, b: number) {
 export function isDark(background: string) {
   return brightness(background) < 0.18;
 }
+export function isHex(hex: string) {
+  return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex);
+}
 function brightness(hex: string) {
-  if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex)) throw new TypeError("Expected #rgb or #rrggbb");
+  if (!isHex(hex)) throw new TypeError("Expected #rgb or #rrggbb");
   const n = parseInt(hex.length === 4 ? hex.slice(1).replace(/./g, "$&$&") : hex.slice(1), 16);
   return luminance(n >> 16, (n >> 8) & 255, n & 255);
 }
@@ -21,13 +24,16 @@ export function logoStyle(
 ): { backgroundColor?: string; borderRadius?: string } {
   if (plate === "auto") {
     if (!analysis || analysis.opaqueEdges || !analysis.luminance.length) return {};
-    const score = (bg: number) =>
-      analysis.luminance.filter((v) => (Math.max(v, bg) + 0.05) / (Math.min(v, bg) + 0.05) >= 3)
-        .length;
-    const current = score(brightness(background));
+    const bg = brightness(background);
+    let current = 0,
+      light = 0,
+      dark = 0;
+    for (const value of analysis.luminance) {
+      if ((Math.max(value, bg) + 0.05) / (Math.min(value, bg) + 0.05) >= 3) current++;
+      if (1.05 / (value + 0.05) >= 3) light++;
+      if ((value + 0.05) / 0.05 >= 3) dark++;
+    }
     if (current * 2 >= analysis.luminance.length) return {};
-    const light = score(1),
-      dark = score(0);
     if (current >= Math.max(light, dark)) return {};
     plate = light >= dark ? "light" : "dark";
   }

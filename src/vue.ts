@@ -1,4 +1,4 @@
-import { h, defineComponent, ref, watch } from "vue";
+import { computed, h, defineComponent, onMounted, ref, watch } from "vue";
 import {
   describe,
   type AvatarProps,
@@ -11,15 +11,19 @@ function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[])
   return defineComponent(
     (props: T) => {
       const index = ref(0);
+      const image = computed(() => describe(props));
+      const element = ref<HTMLImageElement>();
       watch(
-        () => JSON.stringify(describe(props).urls),
+        () => JSON.stringify(image.value.urls),
         () => {
           index.value = 0;
         },
-        { flush: "sync" },
       );
+      onMounted(() => {
+        if (element.value?.complete && !element.value.naturalWidth) index.value = 1;
+      });
       return () => {
-        const { urls, style, alt, text, fit } = describe(props);
+        const { urls, style, alt, text, fit } = image.value;
         const src = urls[index.value];
         return h(
           "span",
@@ -32,11 +36,12 @@ function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[])
           src
             ? h("img", {
                 key: src,
+                ref: element,
                 src,
                 alt: "",
                 style: { width: "100%", height: "100%", objectFit: fit },
                 onError: () => {
-                  index.value++;
+                  if (urls[index.value] === src) index.value++;
                 },
               })
             : text,

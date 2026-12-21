@@ -1,5 +1,5 @@
 import { avatar, faviconUrl, siteUrl, type Provider, type Site } from "./index.js";
-import { logoStyle, isDark, type Analysis, type Plate } from "./contrast.js";
+import { logoStyle, isDark, isHex, type Analysis, type Plate } from "./contrast.js";
 interface Common {
   size?: number;
   alt?: string;
@@ -31,11 +31,21 @@ export function describe(props: ImageProps) {
   const label = person ? props.name : props.alt;
   const site = "url" in props ? props.url : mark ? props.domain : undefined;
   const sources: (string | undefined)[] = [];
-  if (mark && props.darkSrc && props.background && isDark(props.background))
-    sources.push(props.darkSrc);
+  const background =
+    mark && props.background && isHex(props.background) ? props.background : undefined;
+  if (mark && props.darkSrc && background && isDark(background)) sources.push(props.darkSrc);
   if ("src" in props) sources.push(props.src);
-  if (person && props.user) sources.push(avatar(props.user, size * 2));
-  if (site && !person) sources.push(faviconUrl(site, { size: size * 2, provider: props.provider }));
+  let hostname = "";
+  try {
+    if (person && props.user) sources.push(avatar(props.user, size * 2));
+    if (site && !person) {
+      const url = siteUrl(site);
+      hostname = url.hostname;
+      sources.push(faviconUrl(url, { size: size * 2, provider: props.provider }));
+    }
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+  }
   const text = person
     ? props.name
         .trim()
@@ -43,7 +53,7 @@ export function describe(props: ImageProps) {
         .slice(0, 2)
         .map((p) => Array.from(p)[0])
         .join("")
-    : Array.from(label || (site ? siteUrl(site).hostname : ""))[0];
+    : Array.from(label || hostname)[0];
   const urls = Array.from(new Set(sources.filter((s): s is string => !!s)));
   const style = (src?: string) => ({
     width: size + "px",
@@ -52,7 +62,14 @@ export function describe(props: ImageProps) {
     placeItems: "center",
     verticalAlign: "middle",
     ...(person ? { borderRadius: "50%", overflow: "hidden" } : {}),
-    ...(mark ? logoStyle(src && src === props.src ? props.analysis : undefined, props) : {}),
+    ...(mark
+      ? logoStyle(
+          src && src === props.src && (!props.background || background)
+            ? props.analysis
+            : undefined,
+          { background, plate: props.plate },
+        )
+      : {}),
   });
   return {
     urls,

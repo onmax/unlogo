@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "vite";
@@ -36,4 +36,56 @@ test("builds site icons under a base and preserves a manual icon", async (t) => 
     expect(manifest.name).toBe("Example");
     expect(manifest.icons.some((i) => i.sizes === "512x512")).toBeTruthy();
   }
+});
+
+test("dev middleware ignores unrelated requests and retries a missing logo", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "unlogo-dev-"));
+  t.onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const plugin = siteIcons({ logo: "logo.svg" });
+  plugin.configResolved({ root, base: "/docs/", command: "serve" });
+  let middleware;
+  plugin.configureServer({
+    watcher: { on() {} },
+    middlewares: {
+      use(fn) {
+        middleware = fn;
+      },
+    },
+  });
+  const request = (url) =>
+    new Promise((resolve, reject) => {
+      middleware({ url }, { setHeader() {}, end: resolve }, (error) =>
+        error ? reject(error) : resolve(null),
+      );
+    });
+  expect(await request("/docs/@vite/client")).toBeNull();
+  expect(await request("/docs/unrelated.png")).toBeNull();
+  await expect(request("/docs/favicon.ico")).rejects.toMatchObject({ code: "ENOENT" });
+  await writeFile(
+    join(root, "logo.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="44"/></svg>',
+  );
+  expect(await request("/docs/favicon.ico?v=1")).toBeInstanceOf(Uint8Array);
+});
+
+test("relative bases resolve icons from nested HTML pages", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "unlogo-pages-"));
+  t.onTestFinished(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, "nested"));
+  const input = join(root, "nested/index.html");
+  await writeFile(input, "<html><head></head><body></body></html>");
+  await writeFile(
+    join(root, "logo.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="44"/></svg>',
+  );
+  await build({
+    root,
+    base: "./",
+    logLevel: "error",
+    build: { rollupOptions: { input } },
+    plugins: [siteIcons({ logo: "logo.svg" })],
+  });
+  expect(await readFile(join(root, "dist/nested/index.html"), "utf8")).toContain(
+    'href="../favicon.ico"',
+  );
 });
