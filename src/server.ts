@@ -8,6 +8,7 @@ export interface FetchOptions {
   providers?: readonly Remote[];
   signal?: AbortSignal;
   parentDomain?: boolean;
+  parallel?: boolean;
 }
 const allowed = new Set([
   "image/png",
@@ -23,7 +24,7 @@ async function readIcon(response: Response) {
   if (!reader) return null;
   try {
     if (!response.ok || !type || !allowed.has(type)) return null;
-    const data = new Uint8Array(128 * 1024);
+    const data = new Uint8Array(64 * 1024);
     let offset = 0;
     while (true) {
       const { done, value } = await reader.read();
@@ -44,6 +45,7 @@ export async function fetchFavicon(
     providers = ["google", "duckduckgo"],
     signal,
     parentDomain = false,
+    parallel = false,
   }: FetchOptions = {},
 ) {
   signal?.throwIfAborted();
@@ -55,20 +57,30 @@ export async function fetchFavicon(
   if (!domain || isSpecialUse || (!isIcann && !isPrivate)) return null;
   const deadline = AbortSignal.timeout(8000);
   while (!deadline.aborted) {
-    for (const provider of providers) {
-      if (provider !== "google" && provider !== "duckduckgo")
-        throw new TypeError("Unknown favicon provider");
+    const cancel = new AbortController();
+    const lookup = async (provider: Remote) => {
+      if (provider !== "google" && provider !== "duckduckgo") return null;
       const url = faviconUrl(hostname, { size, provider });
       const timeout = AbortSignal.any([
         deadline,
+        cancel.signal,
         AbortSignal.timeout(3500),
         ...(signal ? [signal] : []),
       ]);
       try {
         const image = await readIcon(await fetch(url, { signal: timeout }));
-        if (image) return { ...image, provider, hostname, url };
+        return image ? { ...image, provider, hostname, url } : null;
       } catch {
-        signal?.throwIfAborted();
+        return null;
+      }
+    };
+    const pending = parallel ? providers.map(lookup) : undefined;
+    for (const [i, provider] of providers.entries()) {
+      const image = await (pending?.[i] ?? lookup(provider));
+      signal?.throwIfAborted();
+      if (image) {
+        cancel.abort();
+        return image;
       }
     }
     if (!parentDomain || hostname === domain) break;

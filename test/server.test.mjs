@@ -65,3 +65,19 @@ test("adds contrast only for a mark that needs it", async () => {
     assert.deepEqual(logoStyle({ ...mark, opaqueEdges: true }, { background: "#fff" }), {});
   }
 });
+test("parallel mode prefers the first provider and cancels a pending fallback", async (t) => {
+  let cancelled = false;
+  const mock = t.mock.method(globalThis, "fetch", async (url, { signal }) => {
+    if (url.includes("google"))
+      return new Response("png", { headers: { "content-type": "image/png" } });
+    return new Promise((_, reject) =>
+      signal.addEventListener("abort", () => {
+        cancelled = true;
+        reject(signal.reason);
+      }),
+    );
+  });
+  assert.equal((await fetchFavicon("vite.dev", { parallel: true })).provider, "google");
+  assert.equal(mock.mock.callCount(), 2);
+  assert.equal(cancelled, true);
+});
