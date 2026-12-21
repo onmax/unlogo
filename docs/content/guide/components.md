@@ -39,4 +39,4 @@ The components take the same props in both frameworks. Use `darkSrc` in JSX.
 
 - **Avatar** uses a photo URL or a username. Use `@onmax` for GitHub or `provider:name` for another service through unavatar.io.
 - **Favicon** takes a URL or domain. Pass an empty `alt` when the adjacent text already names the site.
-- **Logo** accepts your own `src` or a `domain` for a site's icon. Pass a hex `background` color (`#rgb` or `#rrggbb`) to select `darkSrc` on dark surfaces. To add a contrasting background, [analyze the logo](/guide/server#check-a-logo-against-a-background).
+- **Logo** accepts your own `src` or a `domain` for a site's icon. Pass a hex `background` color (`#rgb` or `#rrggbb`) to select `darkSrc` on dark surfaces. To add a contrasting background, pass the result of `analyzeLogo` from `unlogo/server` as `analysis`.

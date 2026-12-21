@@ -30,8 +30,6 @@ if (icon) {
 
 Keep `icon.type` with the bytes. A provider can return a JPEG even if you expected a PNG. If neither provider returns an image, the result is `null`.
 
-Pass an AbortSignal as `signal` to cancel. Set `parentDomain: true` to try the parent domain after a miss.
-
 Set `providers: ["duckduckgo"]` to use only DuckDuckGo. To try the parent domain when a subdomain has no icon, set `parentDomain: true`. Pass an `AbortSignal` as `signal` to cancel the request. Keep private hostnames out of requests to external providers.
 
 ## Serve an image from your own route
@@ -71,3 +69,7 @@ const style = logoStyle(analysis, { background: "#171717" });
 ```
 
 Use the style on the logo's container, or pass `analysis` and `background` to `Logo`. If a white or black background would improve poor contrast, unlogo adds one. Set `plate` to `light`, `dark` or `none` to override the choice.
+
+## Latency and privacy
+
+By default the second provider sees the hostname only if the first fails. Set `parallel: true` to ask both at once and prefer the first successful result in provider order. Responses over 64 KiB and remote SVGs are skipped.

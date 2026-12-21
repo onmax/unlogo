@@ -1,6 +1,7 @@
 export default defineNuxtConfig({
   modules: ["@vite-hub/docs/nuxt"],
   docs: {
+    ogImage: false,
     site: {
       name: "unlogo",
       url: process.env.NUXT_SITE_URL || "http://localhost:3000",

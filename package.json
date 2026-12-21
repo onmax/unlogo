@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/onmax/unlogo.git"
   },
-  "homepage": "https://github.com/onmax/unlogo#readme",
+  "homepage": "https://onmax.github.io/unlogo/",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -76,19 +76,19 @@
     }
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "@vite-pwa/assets-generator": "latest",
-    "@vue/server-renderer": "latest",
-    "jsdom": "latest",
-    "prettier": "latest",
-    "publint": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "sharp": "latest",
-    "typescript": "latest",
-    "vite": "latest",
-    "vue": "latest"
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "@vue/server-renderer": "^3.5.48",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vue": "^3.5.48"
   }
 }

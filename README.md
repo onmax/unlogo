@@ -35,7 +35,7 @@ import { Avatar, Favicon, Logo } from "unlogo/vue";
 ```
 
 In React, import from `unlogo/react` and use `darkSrc`.
-[Component props](docs/content/guide/components.md)
+[Component props](https://onmax.github.io/unlogo/guide/components)
 
 ## Download an icon
 
@@ -46,11 +46,11 @@ const icon = await fetchFavicon("vite.dev");
 if (icon) console.log(icon.type, icon.bytes.length);
 ```
 
-This sends the hostname to Google, then DuckDuckGo if needed. If you already have the page HTML, [read its icon links locally](docs/content/guide/server.md).
+This sends the hostname to Google, then DuckDuckGo if needed. If you already have the page HTML, [read its icon links locally](https://onmax.github.io/unlogo/guide/server).
 
 ## Generate your own site icons
 
-Install `@vite-pwa/assets-generator` as a dev dependency and add the [Vite plugin](docs/content/guide/vite.md).
+Install `@vite-pwa/assets-generator` as a dev dependency and add the [Vite plugin](https://onmax.github.io/unlogo/guide/vite).
 
 ```ts
 import { siteIcons } from "unlogo/vite";
@@ -59,6 +59,8 @@ export default { plugins: [siteIcons({ logo: "./src/brand.svg" })] };
 ```
 
 ## Playground
+
+[Try a URL](https://onmax.github.io/unlogo/) · [Try an avatar](https://onmax.github.io/unlogo/guide/components)
 
 From a checkout, run `pnpm install && pnpm build`, then `pnpm --dir docs install && pnpm --dir docs dev`.
 
