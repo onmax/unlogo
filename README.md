@@ -1,4 +1,4 @@
-# 🖼️ unlogo
+# 🔖 unlogo
 
 [![npm](https://comark-ui.onmax.me/badge.svg?source=npm-version&package=unlogo&label=unlogo&icon=npm)](https://www.npmjs.com/package/unlogo)
 [![CI](https://comark-ui.onmax.me/badge.svg?source=github-actions&repository=onmax%2Funlogo&workflow=ci.yml&icon=github)](https://github.com/onmax/unlogo/actions/workflows/ci.yml)
