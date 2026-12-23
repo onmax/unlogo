@@ -1,4 +1,5 @@
 import { parse } from "tldts";
+import { headChildNodes } from "./head.js";
 import { faviconUrl, siteUrl, type Site, type Provider } from "./index.js";
 export { analyzeLogo } from "./analyze.js";
 
@@ -18,13 +19,22 @@ const allowed = new Set([
   "image/x-icon",
   "image/vnd.microsoft.icon",
 ]);
+const MAX_ICON_BYTES = 64 * 1024;
+
 async function readIcon(response: Response) {
   const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  const contentLength = Number(response.headers.get("content-length"));
   const reader = response.body?.getReader();
   if (!reader) return null;
   try {
-    if (!response.ok || !type || !allowed.has(type)) return null;
-    const data = new Uint8Array(64 * 1024);
+    if (
+      !response.ok ||
+      !type ||
+      !allowed.has(type) ||
+      (Number.isFinite(contentLength) && contentLength > MAX_ICON_BYTES)
+    )
+      return null;
+    const data = new Uint8Array(MAX_ICON_BYTES);
     let offset = 0;
     while (true) {
       const { done, value } = await reader.read();
@@ -90,12 +100,8 @@ export async function fetchFavicon(
 }
 
 async function fromHtml(site: Site, html: string) {
-  const { parse } = await import("parse5");
-  const doc = parse(html);
-  const root = doc.childNodes.find((e) => e.nodeName === "html");
-  const head =
-    root && "childNodes" in root ? root.childNodes.find((e) => e.nodeName === "head") : undefined;
-  const tags = head && "childNodes" in head ? head.childNodes : [];
+  const parse5 = await import("parse5");
+  const tags = headChildNodes(parse5, html);
   const page = siteUrl(site);
   let base: URL | undefined;
   const candidates: { href: string; apple: boolean; size: number }[] = [];
