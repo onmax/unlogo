@@ -56,7 +56,7 @@ export function avatar(user: string, size = 64) {
     : "https://unavatar.io/" + provider + "/" + login + "?fallback=false";
 }
 export function logo(site: Site, options: IconOptions = {}) {
-  return faviconUrl(site, { size: 128, ...options });
+  return faviconUrl(site, { ...options, size: options.size ?? 128 });
 }
 export function iconOf(value: Site) {
   return typeof value === "string" && value.startsWith("@") ? avatar(value) : faviconUrl(value);
