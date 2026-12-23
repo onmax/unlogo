@@ -1,6 +1,6 @@
 {
   "name": "unlogo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find favicons, display logos and avatars, and generate site icons with Vite.",
   "license": "MIT",
   "author": "onmax",
