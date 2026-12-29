@@ -44,7 +44,7 @@
     "build": "tsc",
     "lint": "prettier --check . && tsc --noEmit",
     "test": "pnpm build && vitest run",
-    "check": "pnpm lint && pnpm check:doctor && pnpm test && publint",
+    "check": "prettier --check . && pnpm check:doctor && pnpm test && publint",
     "fmt": "prettier --write .",
     "check:doctor": "vite-doctor . --strict --max-warnings 0 --no-cache --config doctor.config.json --format text"
   },
