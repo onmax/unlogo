@@ -12,6 +12,17 @@ test("discovers declared icons without a network request", async () => {
   expect(await resolveFavicon(page, { html: '<link rel="icon" href="data:bad">' })).toBe(
     "https://vite.dev/favicon.ico",
   );
+  expect(
+    await resolveFavicon(page, {
+      html: '<html><head><script>const s = "</head>";</script><link rel="icon" href="/in-head.png"></head><link rel="apple-touch-icon" href="/after-head.png"><body><link rel="apple-touch-icon" href="/in-body.png"></body></html>',
+    }),
+  ).toBe("https://vite.dev/after-head.png");
+  for (const html of [
+    '<head><link rel="icon" href="/cut.png"><link rel="apple-touch-icon" href="/lost',
+    '<link rel="icon" href="/cut.png"><p><link rel="apple-touch-icon" href="/in-body.png">',
+    '<head><template><svg><frameset></svg></template><link rel="icon" href="/cut.png">',
+  ])
+    expect(await resolveFavicon(page, { html })).toBe("https://vite.dev/cut.png");
 });
 test("keeps queries and local addresses off providers and bounds responses", async () => {
   const mock = vi.spyOn(globalThis, "fetch").mockImplementation(
