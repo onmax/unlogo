@@ -34,7 +34,13 @@ async function generate(config: ResolvedConfig, { logo, manifest }: Options) {
       links.push(attrs);
     }
   }
-  const buffers = await Promise.all(assets.map((asset) => asset.buffer()));
+  // Each render decodes the whole logo, so more lanes multiply peak memory.
+  const buffers: Buffer[] = [];
+  const queue = assets.entries();
+  const lane = async () => {
+    for (const [i, asset] of queue) buffers[i] = await asset.buffer();
+  };
+  await Promise.all([lane(), lane()]);
   const files = new Map<string, { data: Buffer; type: string }>();
   for (let i = 0; i < assets.length; i++) {
     const asset = assets[i];

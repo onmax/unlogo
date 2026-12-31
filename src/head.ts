@@ -2,7 +2,7 @@ import type { DefaultTreeAdapterMap, Parser as Parse5Parser } from "parse5";
 
 type Parse5HeadModule = {
   Parser: typeof Parse5Parser;
-  html: { TAG_ID: { BODY: number; FRAMESET: number } };
+  html: { NS: { HTML: string }; TAG_ID: { BODY: number; FRAMESET: number } };
 };
 
 let cachedCtor: (new () => Parse5Parser<DefaultTreeAdapterMap>) | undefined;
@@ -12,7 +12,7 @@ export function headChildNodes(
   source: string,
 ): DefaultTreeAdapterMap["childNode"][] {
   if (!cachedCtor) {
-    const { BODY, FRAMESET } = parse5.html.TAG_ID;
+    const { NS, TAG_ID } = parse5.html;
     cachedCtor = class HeadParser extends parse5.Parser<DefaultTreeAdapterMap> {
       override onItemPush(
         node: DefaultTreeAdapterMap["parentNode"],
@@ -20,7 +20,9 @@ export function headChildNodes(
         isTop: boolean,
       ): void {
         super.onItemPush(node, tid, isTop);
-        if (tid === BODY || tid === FRAMESET) {
+        // An SVG or MathML <frameset> in a <template> does not end the head.
+        const opensBody = tid === TAG_ID.BODY || tid === TAG_ID.FRAMESET;
+        if (opensBody && "namespaceURI" in node && node.namespaceURI === NS.HTML) {
           this.stopped = true;
           this.tokenizer.pause();
         }
