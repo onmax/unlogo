@@ -1,4 +1,3 @@
-import { parse } from "tldts";
 import { faviconUrl, siteUrl, type Site, type Provider } from "./index.js";
 export { analyzeLogo } from "./analyze.js";
 
@@ -50,6 +49,7 @@ export async function fetchFavicon(
 ) {
   signal?.throwIfAborted();
   let hostname = siteUrl(site).hostname.replace(/\.+$/, "");
+  const { parse } = await import("tldts");
   const { domain, isIcann, isPrivate, isSpecialUse } = parse(hostname, {
     allowPrivateDomains: true,
     detectSpecialUse: true,
