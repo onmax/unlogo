@@ -1,14 +1,20 @@
 import { computed, h, defineComponent, onMounted, ref, watch } from "vue";
 import {
   checkHydratedImage,
-  describe,
+  describeAvatar,
+  describeFavicon,
+  describeLogo,
   type AvatarProps,
   type FaviconProps,
+  type ImageDescription,
   type LogoProps,
-  type ImageProps,
 } from "./image.js";
 export type { AvatarProps, FaviconProps, LogoProps };
-function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[]) {
+function picture<T extends object>(
+  name: string,
+  keys: (keyof T & string)[],
+  describe: (props: T) => ImageDescription,
+) {
   return defineComponent(
     (props: T) => {
       const index = ref(0);
@@ -55,16 +61,18 @@ function picture<T extends ImageProps>(name: string, keys: (keyof T & string)[])
     { name, props: keys },
   );
 }
-export const Avatar = picture<AvatarProps>("Avatar", ["name", "src", "user", "alt", "size"]);
-export const Favicon = picture<FaviconProps>("Favicon", ["url", "alt", "size", "provider"]);
-export const Logo = picture<LogoProps>("Logo", [
-  "src",
-  "darkSrc",
-  "domain",
-  "alt",
-  "background",
-  "plate",
-  "analysis",
-  "size",
-  "provider",
-]);
+export const Avatar = /* @__PURE__ */ picture<AvatarProps>(
+  "Avatar",
+  ["name", "src", "user", "alt", "size"],
+  describeAvatar,
+);
+export const Favicon = /* @__PURE__ */ picture<FaviconProps>(
+  "Favicon",
+  ["url", "alt", "size", "provider"],
+  describeFavicon,
+);
+export const Logo = /* @__PURE__ */ picture<LogoProps>(
+  "Logo",
+  ["src", "darkSrc", "domain", "alt", "background", "plate", "analysis", "size", "provider"],
+  describeLogo,
+);

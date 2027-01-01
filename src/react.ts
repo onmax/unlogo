@@ -3,14 +3,16 @@
 import { createElement as h, useEffect, useRef, useState } from "react";
 import {
   checkHydratedImage,
-  describe,
+  describeAvatar,
+  describeFavicon,
+  describeLogo,
   type AvatarProps,
   type FaviconProps,
+  type ImageDescription,
   type LogoProps,
-  type ImageProps,
 } from "./image.js";
 export type { AvatarProps, FaviconProps, LogoProps };
-function Picture({ image }: { image: ReturnType<typeof describe> }) {
+function Picture({ image }: { image: ImageDescription }) {
   const [index, next] = useState(0);
   const element = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -41,16 +43,15 @@ function Picture({ image }: { image: ReturnType<typeof describe> }) {
       : text,
   );
 }
-function render(props: ImageProps) {
-  const image = describe(props);
+function render(image: ImageDescription) {
   return h(Picture, { key: JSON.stringify(image.urls), image });
 }
 export function Avatar(props: AvatarProps) {
-  return render(props);
+  return render(describeAvatar(props));
 }
 export function Logo(props: LogoProps) {
-  return render(props);
+  return render(describeLogo(props));
 }
 export function Favicon(props: FaviconProps) {
-  return render(props);
+  return render(describeFavicon(props));
 }
